@@ -1,0 +1,29 @@
+# =============================================================
+# CONFIG SERVER Configuration
+# =============================================================
+# Centralized configuration server. All services fetch their
+# config from here on startup.
+# Test: http://localhost:8888/product-service/default
+# =============================================================
+
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+
+  profiles:
+    active: native  # Use local filesystem instead of Git
+
+  cloud:
+    config:
+      server:
+        native:
+          # Location of config files for all services
+          search-locations: classpath:/configurations
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

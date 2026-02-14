@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.ujjwal.springcloud</groupId>
+    <artifactId>spring-cloud-ecommerce</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>Spring Cloud E-Commerce Platform</name>
+    <description>Microservices E-Commerce platform demonstrating Spring Cloud patterns</description>
+
+    <modules>
+        <module>service-registry</module>
+        <module>config-server</module>
+        <module>api-gateway</module>
+        <module>product-service</module>
+        <module>inventory-service</module>
+        <module>order-service</module>
+        <module>payment-service</module>
+        <module>notification-service</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <spring-cloud.version>2023.0.1</spring-cloud.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!--
+        DISTRIBUTED TRACING — Correlation ID Pattern
+        These dependencies are inherited by ALL child modules.
+
+        HOW IT WORKS:
+        1. When a request enters the system, Micrometer generates a Trace ID
+        2. This Trace ID propagates across ALL service calls (via HTTP headers)
+        3. Each service sends trace data to Zipkin
+        4. Zipkin aggregates traces, showing the full call chain:
+           Gateway → Order Service → Product Service → Inventory Service → Payment Service
+
+        INTERVIEW POINTS:
+        - Trace ID: Unique ID for the entire request chain
+        - Span ID: Unique ID for each individual service call
+        - Propagation: Trace/Span IDs are sent via HTTP headers (B3 or W3C format)
+        - Sampling: In production, sample 10-20% of requests (not 100%)
+        - Micrometer Tracing replaced Spring Cloud Sleuth in Spring Boot 3.x
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-brave</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.zipkin.reporter2</groupId>
+            <artifactId>zipkin-reporter-brave</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

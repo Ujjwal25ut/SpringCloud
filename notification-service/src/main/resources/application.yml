@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: notification-service
+  config:
+    import: optional:configserver:http://localhost:8888
+
+  cloud:
+    function:
+      definition: orderEventConsumer
+    stream:
+      kafka:
+        binder:
+          brokers: localhost:9092
+      bindings:
+        orderEventConsumer-in-0:
+          destination: order-events
+          group: notification-group
+          content-type: application/json

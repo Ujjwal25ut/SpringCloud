@@ -1,0 +1,6 @@
+com/ujjwal/springcloud/inventoryservice/repository/InventoryRepository.class
+com/ujjwal/springcloud/inventoryservice/controller/InventoryController.class
+com/ujjwal/springcloud/inventoryservice/InventoryServiceApplication.class
+com/ujjwal/springcloud/inventoryservice/service/InventoryService.class
+com/ujjwal/springcloud/inventoryservice/dto/InventoryDto.class
+com/ujjwal/springcloud/inventoryservice/model/Inventory.class

@@ -1,0 +1,21 @@
+# =============================================================
+# API GATEWAY - Bootstrap Configuration
+# =============================================================
+# The gateway fetches its route config from Config Server.
+# This file only has what's needed to connect to Config Server.
+# =============================================================
+
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:http://localhost:8888
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

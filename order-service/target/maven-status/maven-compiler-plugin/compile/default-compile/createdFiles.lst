@@ -1,0 +1,16 @@
+com/ujjwal/springcloud/orderservice/client/ProductClient$ProductResponse.class
+com/ujjwal/springcloud/orderservice/model/Order.class
+com/ujjwal/springcloud/orderservice/dto/OrderRequest.class
+com/ujjwal/springcloud/orderservice/client/PaymentClient$PaymentRequest.class
+com/ujjwal/springcloud/orderservice/repository/OrderRepository.class
+com/ujjwal/springcloud/orderservice/model/Order$OrderStatus.class
+com/ujjwal/springcloud/orderservice/client/PaymentClient.class
+com/ujjwal/springcloud/orderservice/client/PaymentClient$PaymentResponse.class
+com/ujjwal/springcloud/orderservice/controller/OrderController.class
+com/ujjwal/springcloud/orderservice/client/InventoryClient$InventoryResponse.class
+com/ujjwal/springcloud/orderservice/service/OrderService.class
+com/ujjwal/springcloud/orderservice/client/ProductClient.class
+com/ujjwal/springcloud/orderservice/dto/OrderEvent.class
+com/ujjwal/springcloud/orderservice/dto/OrderResponse.class
+com/ujjwal/springcloud/orderservice/client/InventoryClient.class
+com/ujjwal/springcloud/orderservice/OrderServiceApplication.class

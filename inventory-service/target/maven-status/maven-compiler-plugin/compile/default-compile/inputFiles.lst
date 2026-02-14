@@ -1,0 +1,6 @@
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/inventory-service/src/main/java/com/ujjwal/springcloud/inventoryservice/repository/InventoryRepository.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/inventory-service/src/main/java/com/ujjwal/springcloud/inventoryservice/dto/InventoryDto.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/inventory-service/src/main/java/com/ujjwal/springcloud/inventoryservice/service/InventoryService.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/inventory-service/src/main/java/com/ujjwal/springcloud/inventoryservice/InventoryServiceApplication.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/inventory-service/src/main/java/com/ujjwal/springcloud/inventoryservice/model/Inventory.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/inventory-service/src/main/java/com/ujjwal/springcloud/inventoryservice/controller/InventoryController.java

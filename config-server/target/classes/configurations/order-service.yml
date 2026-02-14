@@ -1,0 +1,63 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:orderdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# Resilience4j Circuit Breaker configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      inventoryService:
+        # Number of calls to evaluate before deciding to open
+        sliding-window-size: 10
+        # Failure rate threshold (%) to trip the circuit
+        failure-rate-threshold: 50
+        # Time to wait in OPEN state before transitioning to HALF-OPEN
+        wait-duration-in-open-state: 10s
+        # Number of calls permitted in HALF-OPEN state
+        permitted-number-of-calls-in-half-open-state: 3
+        # Automatically transition from OPEN to HALF-OPEN
+        automatic-transition-from-open-to-half-open-enabled: true
+      paymentService:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+
+  retry:
+    instances:
+      inventoryService:
+        max-attempts: 3
+        wait-duration: 1s
+      paymentService:
+        max-attempts: 3
+        wait-duration: 1s
+
+  ratelimiter:
+    instances:
+      orderService:
+        # Max 10 requests per second
+        limit-for-period: 10
+        limit-refresh-period: 1s
+        timeout-duration: 0s
+
+  bulkhead:
+    instances:
+      inventoryService:
+        # Max 5 concurrent calls to inventory service
+        max-concurrent-calls: 5
+        max-wait-duration: 0s

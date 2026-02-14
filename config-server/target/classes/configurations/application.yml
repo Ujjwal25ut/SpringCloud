@@ -1,0 +1,37 @@
+# =============================================================
+# SHARED CONFIGURATION (applies to ALL services)
+# =============================================================
+# Any service that connects to Config Server will inherit these.
+# Service-specific configs override these values.
+# =============================================================
+
+# Common Eureka client settings for all services
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# Actuator endpoints for monitoring and config refresh
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,refresh,busrefresh
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      # 100% sampling for development; use 10-20% in production
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+
+# Distributed tracing configuration
+logging:
+  pattern:
+    # Include trace ID and span ID in log output for correlation
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"

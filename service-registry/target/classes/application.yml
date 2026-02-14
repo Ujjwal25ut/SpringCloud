@@ -1,0 +1,34 @@
+# =============================================================
+# SERVICE REGISTRY (Eureka Server) Configuration
+# =============================================================
+# This is the central service registry. All microservices
+# register here and discover each other through this server.
+# Dashboard: http://localhost:8761
+# =============================================================
+
+server:
+  port: 8761
+
+spring:
+  application:
+    name: service-registry
+
+eureka:
+  instance:
+    hostname: localhost
+
+  client:
+    # Don't register this server with itself (it IS the registry)
+    register-with-eureka: false
+    # Don't fetch registry from itself
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+
+  server:
+    # Wait time before Eureka starts evicting stale instances (default: 60000ms)
+    # In production, keep default. For dev, reduce for faster eviction.
+    wait-time-in-ms-when-sync-empty: 5
+    # Self-preservation: if enabled, Eureka won't evict instances when
+    # too many heartbeats are missing (assumes network issue, not service failure)
+    enable-self-preservation: false

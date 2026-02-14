@@ -1,0 +1,6 @@
+com/ujjwal/springcloud/productservice/ProductServiceApplication.class
+com/ujjwal/springcloud/productservice/service/ProductService.class
+com/ujjwal/springcloud/productservice/dto/ProductDto.class
+com/ujjwal/springcloud/productservice/model/Product.class
+com/ujjwal/springcloud/productservice/controller/ProductController.class
+com/ujjwal/springcloud/productservice/repository/ProductRepository.class

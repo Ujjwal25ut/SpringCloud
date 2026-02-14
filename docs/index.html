@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring Cloud E-Commerce — Architecture & Design Patterns</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #0d1117;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --green: #22c55e;
+            --yellow: #eab308;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --purple: #a855f7;
+            --orange: #f97316;
+            --cyan: #06b6d4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+            padding: 1rem 2rem;
+        }
+
+        nav .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        nav .nav-links { display: flex; gap: 1.5rem; }
+        nav .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        nav .nav-links a:hover { color: var(--primary); }
+
+        /* Hero */
+        .hero {
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(168,85,247,0.1) 100%);
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p { color: var(--text-muted); font-size: 1.2rem; max-width: 700px; margin: 0 auto 2rem; }
+
+        .badge-row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+        .badge {
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        /* Container */
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        /* Section */
+        section { margin-bottom: 4rem; }
+        section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+            display: inline-block;
+        }
+
+        section h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.75rem;
+            color: var(--cyan);
+        }
+
+        /* Architecture Diagram */
+        .arch-diagram {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        .arch-diagram pre {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--green);
+            line-height: 1.5;
+        }
+
+        /* Cards Grid */
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .card .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .card .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .card h3 { margin: 0; font-size: 1.1rem; color: var(--text); }
+        .card .port { font-size: 0.8rem; color: var(--text-muted); }
+        .card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
+
+        .card .tag {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.3rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* Pattern Cards */
+        .pattern-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pattern-card h3 {
+            margin: 0 0 0.5rem;
+            color: var(--yellow);
+        }
+
+        .pattern-card .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .pattern-card .why {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 3px solid var(--green);
+            padding: 0.75rem 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1rem;
+        }
+
+        .pattern-card .why strong { color: var(--green); }
+
+        .pattern-card .interview {
+            background: rgba(234, 179, 8, 0.1);
+            border-left: 3px solid var(--yellow);
+            padding: 0.75rem 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .pattern-card .interview strong { color: var(--yellow); }
+
+        /* Code blocks */
+        .code-block {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+
+        .code-block .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .code-block pre {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .code-block .keyword { color: #c678dd; }
+        .code-block .annotation { color: #e5c07b; }
+        .code-block .string { color: #98c379; }
+        .code-block .comment { color: #5c6370; font-style: italic; }
+        .code-block .type { color: #61afef; }
+        .code-block .method { color: #61afef; }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th {
+            background: rgba(99, 102, 241, 0.2);
+            text-align: left;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        tr:hover td { background: rgba(99, 102, 241, 0.05); }
+
+        /* Steps */
+        .steps { counter-reset: step; }
+        .step {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: flex-start;
+        }
+
+        .step-num {
+            counter-increment: step;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 { margin-bottom: 0.25rem; }
+        .step-content p { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Flow diagram */
+        .flow {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        .flow-item {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .flow-arrow { color: var(--text-muted); font-size: 1.2rem; }
+
+        /* Circuit breaker states */
+        .cb-states {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .cb-state {
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .cb-state h4 { margin-bottom: 0.5rem; }
+        .cb-state p { font-size: 0.8rem; }
+
+        /* Colors */
+        .bg-green { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); }
+        .bg-red { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); }
+        .bg-yellow { background: rgba(234,179,8,0.15); border: 1px solid rgba(234,179,8,0.3); }
+        .bg-blue { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); }
+        .bg-purple { background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); }
+        .bg-cyan { background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.3); }
+        .bg-orange { background: rgba(249,115,22,0.15); border: 1px solid rgba(249,115,22,0.3); }
+
+        .text-green { color: var(--green); }
+        .text-red { color: var(--red); }
+        .text-yellow { color: var(--yellow); }
+        .text-blue { color: var(--blue); }
+        .text-purple { color: var(--purple); }
+        .text-cyan { color: var(--cyan); }
+        .text-orange { color: var(--orange); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .cards { grid-template-columns: 1fr; }
+            .cb-states { grid-template-columns: 1fr; }
+            nav .nav-links { display: none; }
+        }
+
+        /* Utility */
+        .mt-2 { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+    <div class="nav-inner">
+        <div class="logo">Spring Cloud E-Commerce</div>
+        <div class="nav-links">
+            <a href="#architecture">Architecture</a>
+            <a href="#services">Services</a>
+            <a href="#patterns">Design Patterns</a>
+            <a href="#resilience">Resilience</a>
+            <a href="#event-driven">Event-Driven</a>
+            <a href="#tracing">Tracing</a>
+            <a href="#running">How to Run</a>
+            <a href="#api">API Reference</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+    <h1>Spring Cloud Microservices</h1>
+    <p>A comprehensive E-Commerce platform demonstrating 10+ enterprise design patterns, built for learning, interviews, and presenting as a Senior Java Developer.</p>
+    <div class="badge-row">
+        <span class="badge">Java 17</span>
+        <span class="badge">Spring Boot 3.2</span>
+        <span class="badge">Spring Cloud 2023.0</span>
+        <span class="badge">Maven Multi-Module</span>
+        <span class="badge">8 Microservices</span>
+        <span class="badge">10+ Patterns</span>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Architecture -->
+    <section id="architecture">
+        <h2>System Architecture</h2>
+        <p>The platform follows a microservices architecture with Spring Cloud providing infrastructure services (discovery, configuration, gateway) and Resilience4j providing fault tolerance.</p>
+
+        <div class="arch-diagram">
+<pre>
+    Client Request
+         |
+         v
+  +--------------+          +--------------+
+  |  API Gateway |--------->| Config Server|
+  |  (port 8080) |          |  (port 8888) |
+  +--------------+          +--------------+
+         |                         |
+         | Routes via Eureka       | Serves configs to all services
+         |                         |
+    +----+----+----+----+          |
+    |    |    |    |    |          |
+    v    v    v    v    v          v
+  +----+----+----+----+----+-----------+
+  |Product|Order|Inventory|Payment|Notification|
+  | 8081  | 8082|  8083   | 8084  |   8085     |
+  +-------+--+--+---------+-------+-----+------+
+              |       ^       ^          |
+              |       |       |          |
+              +-------+-------+          |
+              Feign (sync calls)         |
+                    |                    |
+                    v                    v
+              +----------+        +----------+
+              |  Kafka   |------->| Consumer |
+              | (events) |        | (async)  |
+              +----------+        +----------+
+                    |
+                    v
+              +----------+
+              |  Zipkin  |  (Distributed Traces)
+              |  :9411   |
+              +----------+
+                    |
+              +-----------+
+              |  Eureka   |  (Service Registry)
+              |  :8761    |
+              +-----------+
+</pre>
+        </div>
+
+        <h3>Communication Patterns</h3>
+        <table>
+            <tr>
+                <th>Pattern</th>
+                <th>Type</th>
+                <th>Example</th>
+                <th>Technology</th>
+            </tr>
+            <tr>
+                <td>Synchronous Request-Response</td>
+                <td>Sync</td>
+                <td>Order Service &rarr; Product Service</td>
+                <td>OpenFeign + Eureka</td>
+            </tr>
+            <tr>
+                <td>Asynchronous Event-Driven</td>
+                <td>Async</td>
+                <td>Order Service &rarr; Kafka &rarr; Notification Service</td>
+                <td>Spring Cloud Stream + Kafka</td>
+            </tr>
+            <tr>
+                <td>API Gateway Routing</td>
+                <td>Proxy</td>
+                <td>Client &rarr; Gateway &rarr; Any Service</td>
+                <td>Spring Cloud Gateway + Eureka</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- Services -->
+    <section id="services">
+        <h2>Microservices</h2>
+        <div class="cards">
+            <!-- Service Registry -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon bg-green">&#9752;</div>
+                    <div>
+                        <h3>Service Registry</h3>
+                        <div class="port mono">localhost:8761</div>
+                    </div>
+                </div>
+                <p>Netflix Eureka Server. All services register here and discover each other dynamically. Eliminates hardcoded URLs.</p>
+                <span class="tag bg-green">Eureka Server</span>
+                <span class="tag bg-blue">Registry Pattern</span>
+            </div>
+
+            <!-- Config Server -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon bg-purple">&#9881;</div>
+                    <div>
+                        <h3>Config Server</h3>
+                        <div class="port mono">localhost:8888</div>
+                    </div>
+                </div>
+                <p>Centralized configuration for all services. Uses native file backend. Supports runtime config refresh without restart.</p>
+                <span class="tag bg-purple">Spring Cloud Config</span>
+                <span class="tag bg-blue">Externalized Config</span>
+            </div>
+
+            <!-- API Gateway -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon bg-blue">&#9889;</div>
+                    <div>
+                        <h3>API Gateway</h3>
+                        <div class="port mono">localhost:8080</div>
+                    </div>
+                </div>
+                <p>Single entry point for all clients. Routes requests, applies filters (logging, CORS), and provides rate limiting.</p>
+                <span class="tag bg-blue">Spring Cloud Gateway</span>
+                <span class="tag bg-cyan">Netty (Reactive)</span>
+            </div>
+
+            <!-- Product Service -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon bg-cyan">&#128230;</div>
+                    <div>
+                        <h3>Product Service</h3>
+                        <div class="port mono">localhost:8081</div>
+                    </div>
+                </div>
+                <p>Product catalog management with full CRUD. Uses H2 in-memory DB, Spring Data JPA, and registers with Eureka.</p>
+                <span class="tag bg-cyan">REST API</span>
+                <span class="tag bg-green">Spring Data JPA</span>
+            </div>
+
+            <!-- Order Service -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon bg-orange">&#128203;</div>
+                    <div>
+                        <h3>Order Service</h3>
+                        <div class="port mono">localhost:8082</div>
+                    </div>
+                </div>
+                <p>The orchestrator. Calls Product, Inventory, and Payment services via Feign. Protected by Circuit Breaker, Retry, Rate Limiter, Bulkhead. Publishes events to Kafka.</p>
+                <span class="tag bg-orange">OpenFeign</span>
+                <span class="tag bg-red">Resilience4j</span>
+                <span class="tag bg-purple">Kafka Producer</span>
+            </div>
+
+            <!-- Inventory Service -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon bg-yellow">&#128230;</div>
+                    <div>
+                        <h3>Inventory Service</h3>
+                        <div class="port mono">localhost:8083</div>
+                    </div>
+                </div>
+                <p>Stock management with check, add, and deduct operations. Called by Order Service to verify and reserve stock.</p>
+                <span class="tag bg-yellow">Stock Management</span>
+                <span class="tag bg-green">Transactional</span>
+            </div>
+
+            <!-- Payment Service -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon bg-green">&#128179;</div>
+                    <div>
+                        <h3>Payment Service</h3>
+                        <div class="port mono">localhost:8084</div>
+                    </div>
+                </div>
+                <p>Payment processing simulation. Generates transaction IDs and tracks payment status (PENDING, COMPLETED, FAILED).</p>
+                <span class="tag bg-green">Payment Simulation</span>
+                <span class="tag bg-blue">Transaction ID</span>
+            </div>
+
+            <!-- Notification Service -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon bg-red">&#128276;</div>
+                    <div>
+                        <h3>Notification Service</h3>
+                        <div class="port mono">localhost:8085</div>
+                    </div>
+                </div>
+                <p>Event-driven service consuming order events from Kafka. Uses Spring Cloud Stream functional model (Consumer&lt;T&gt;).</p>
+                <span class="tag bg-red">Kafka Consumer</span>
+                <span class="tag bg-purple">Cloud Stream</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Design Patterns -->
+    <section id="patterns">
+        <h2>Design Patterns Deep Dive</h2>
+
+        <!-- 1. Service Registry -->
+        <div class="pattern-card">
+            <h3>1. Service Registry Pattern (Eureka)</h3>
+            <div class="subtitle">File: <code>service-registry/ServiceRegistryApplication.java</code></div>
+
+            <div class="why">
+                <strong>WHY:</strong> In microservices, services scale up/down, change ports, and move hosts. Hardcoding URLs is fragile. The registry lets services find each other dynamically.
+            </div>
+
+            <h4 class="mt-2 mb-1">How It Works</h4>
+            <div class="flow">
+                <span class="flow-item bg-cyan">Service starts</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-green">Registers with Eureka</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-blue">Sends heartbeat every 30s</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-red">Evicted after 90s silence</span>
+            </div>
+
+            <div class="code-block">
+                <div class="label">ServiceRegistryApplication.java</div>
+<pre><span class="annotation">@SpringBootApplication</span>
+<span class="annotation">@EnableEurekaServer</span>   <span class="comment">// This single annotation turns the app into a service registry</span>
+<span class="keyword">public class</span> <span class="type">ServiceRegistryApplication</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(String[] args) {
+        SpringApplication.run(ServiceRegistryApplication.<span class="keyword">class</span>, args);
+    }
+}</pre>
+            </div>
+
+            <div class="interview">
+                <strong>Interview Points:</strong>
+                <ul>
+                    <li>Eureka is <strong>AP</strong> in CAP theorem — favors Availability over Consistency</li>
+                    <li><strong>Self-preservation mode:</strong> If &gt;15% instances miss heartbeats, Eureka assumes network partition (won't evict)</li>
+                    <li><strong>Alternatives:</strong> Consul (CP), Kubernetes Service Discovery, Zookeeper</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 2. API Gateway -->
+        <div class="pattern-card">
+            <h3>2. API Gateway Pattern (Spring Cloud Gateway)</h3>
+            <div class="subtitle">File: <code>api-gateway/ApiGatewayApplication.java</code>, <code>api-gateway/filter/LoggingFilter.java</code></div>
+
+            <div class="why">
+                <strong>WHY:</strong> Clients shouldn't know about individual microservice addresses. The Gateway is a single entry point handling routing, security, rate limiting, and cross-cutting concerns.
+            </div>
+
+            <h4 class="mt-2 mb-1">Request Flow</h4>
+            <div class="flow">
+                <span class="flow-item bg-blue">Client</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-purple">Pre-Filters</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-cyan">Route Match</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-green">Eureka Lookup</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-orange">Service</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-purple">Post-Filters</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-blue">Client</span>
+            </div>
+
+            <div class="code-block">
+                <div class="label">api-gateway.yml — Route Configuration</div>
+<pre><span class="type">spring.cloud.gateway.routes:</span>
+  - <span class="type">id:</span> <span class="string">product-service</span>
+    <span class="type">uri:</span> <span class="string">lb://product-service</span>   <span class="comment"># lb:// = load-balanced via Eureka</span>
+    <span class="type">predicates:</span>
+      - <span class="string">Path=/api/products/**</span>    <span class="comment"># Match requests starting with /api/products</span>
+    <span class="type">filters:</span>
+      - <span class="string">StripPrefix=1</span>            <span class="comment"># Remove /api prefix before forwarding</span></pre>
+            </div>
+
+            <div class="interview">
+                <strong>Interview Points:</strong>
+                <ul>
+                    <li>Gateway uses <strong>Netty</strong> (not Tomcat) — non-blocking, reactive. Cannot use Spring MVC with it.</li>
+                    <li><strong>Predicates:</strong> Path, Host, Header, Cookie, Query, Method, After/Before/Between</li>
+                    <li><strong>vs Zuul:</strong> Gateway is Project Reactor-based; Zuul 1 was servlet-blocking; Netflix abandoned Zuul 2</li>
+                    <li><strong>GlobalFilter</strong> applies to ALL routes; <strong>GatewayFilter</strong> to specific routes</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 3. Externalized Configuration -->
+        <div class="pattern-card">
+            <h3>3. Externalized Configuration Pattern (Config Server)</h3>
+            <div class="subtitle">File: <code>config-server/ConfigServerApplication.java</code></div>
+
+            <div class="why">
+                <strong>WHY:</strong> Managing configs across 10+ services is a nightmare. Config Server provides a single source of truth. Change a value in one place, all services pick it up.
+            </div>
+
+            <h4 class="mt-2 mb-1">Config Resolution Order</h4>
+            <div class="flow">
+                <span class="flow-item bg-green">application.yml (shared)</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-blue">{service-name}.yml</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-purple">{service-name}-{profile}.yml</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Each level overrides the previous. Most specific wins.</p>
+
+            <div class="code-block">
+                <div class="label">How services connect to Config Server</div>
+<pre><span class="comment"># In each service's application.yml</span>
+<span class="type">spring:</span>
+  <span class="type">application:</span>
+    <span class="type">name:</span> <span class="string">product-service</span>       <span class="comment"># Used to look up product-service.yml</span>
+  <span class="type">config:</span>
+    <span class="type">import:</span> <span class="string">optional:configserver:http://localhost:8888</span></pre>
+            </div>
+
+            <div class="interview">
+                <strong>Interview Points:</strong>
+                <ul>
+                    <li><strong>Backends:</strong> Git (production), filesystem (native), Vault, JDBC</li>
+                    <li><strong>@RefreshScope:</strong> Beans with this annotation are recreated on config refresh</li>
+                    <li><strong>Runtime refresh:</strong> POST /actuator/refresh — no restart needed</li>
+                    <li><strong>Encryption:</strong> Config Server can encrypt/decrypt sensitive values at rest</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 4. Proxy Pattern (OpenFeign) -->
+        <div class="pattern-card">
+            <h3>4. Proxy Pattern (OpenFeign)</h3>
+            <div class="subtitle">File: <code>order-service/client/ProductClient.java</code></div>
+
+            <div class="why">
+                <strong>WHY:</strong> Instead of manually constructing URLs, handling HTTP connections, and deserializing responses, Feign generates a proxy from an interface. Write an interface, get an HTTP client.
+            </div>
+
+            <div class="code-block">
+                <div class="label">ProductClient.java — Declarative REST Client</div>
+<pre><span class="annotation">@FeignClient</span>(name = <span class="string">"product-service"</span>)  <span class="comment">// Eureka service name, NOT a URL</span>
+<span class="keyword">public interface</span> <span class="type">ProductClient</span> {
+
+    <span class="annotation">@GetMapping</span>(<span class="string">"/products/{id}"</span>)
+    <span class="type">ProductResponse</span> <span class="method">getProductById</span>(<span class="annotation">@PathVariable</span> Long id);
+    <span class="comment">// That's it! Feign handles:
+    // 1. Eureka lookup of "product-service"
+    // 2. Load balancing across instances
+    // 3. HTTP GET request construction
+    // 4. JSON deserialization of response</span>
+}</pre>
+            </div>
+
+            <div class="interview">
+                <strong>Interview Points:</strong>
+                <ul>
+                    <li>Feign uses <strong>service name</strong> (not URL) — enables service discovery + load balancing</li>
+                    <li>Integrates with <strong>Resilience4j</strong> — circuit breakers wrap Feign calls</li>
+                    <li>Supports <strong>request interceptors</strong> for auth headers, tracing propagation</li>
+                    <li><strong>vs RestTemplate/WebClient:</strong> Feign is declarative; RestTemplate is imperative; WebClient is reactive</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resilience Patterns -->
+    <section id="resilience">
+        <h2>Resilience Patterns (Resilience4j)</h2>
+        <p>All resilience patterns are demonstrated in <code>order-service/service/OrderService.java</code></p>
+
+        <!-- Circuit Breaker -->
+        <div class="pattern-card">
+            <h3>5. Circuit Breaker Pattern</h3>
+            <div class="subtitle">Prevents cascading failures when a downstream service is unhealthy</div>
+
+            <div class="cb-states">
+                <div class="cb-state bg-green">
+                    <h4 class="text-green">CLOSED</h4>
+                    <p>Normal operation. Requests pass through. Failures are counted in a sliding window.</p>
+                </div>
+                <div class="cb-state bg-red">
+                    <h4 class="text-red">OPEN</h4>
+                    <p>Failure threshold exceeded. All requests fail-fast with fallback. No calls to downstream.</p>
+                </div>
+                <div class="cb-state bg-yellow">
+                    <h4 class="text-yellow">HALF-OPEN</h4>
+                    <p>After wait duration, allows limited test calls. If they succeed &rarr; CLOSED. If they fail &rarr; OPEN.</p>
+                </div>
+            </div>
+
+            <div class="flow">
+                <span class="flow-item bg-green">CLOSED</span>
+                <span class="flow-arrow">&rarr; 50% failures</span>
+                <span class="flow-item bg-red">OPEN</span>
+                <span class="flow-arrow">&rarr; 10s wait</span>
+                <span class="flow-item bg-yellow">HALF-OPEN</span>
+                <span class="flow-arrow">&rarr; success</span>
+                <span class="flow-item bg-green">CLOSED</span>
+            </div>
+
+            <div class="code-block">
+                <div class="label">OrderService.java — Circuit Breaker + Retry + Bulkhead</div>
+<pre><span class="annotation">@CircuitBreaker</span>(name = <span class="string">"inventoryService"</span>, fallbackMethod = <span class="string">"inventoryFallback"</span>)
+<span class="annotation">@Retry</span>(name = <span class="string">"inventoryService"</span>)           <span class="comment">// Retry 3x with 1s wait</span>
+<span class="annotation">@Bulkhead</span>(name = <span class="string">"inventoryService"</span>)        <span class="comment">// Max 5 concurrent calls</span>
+<span class="keyword">public</span> <span class="type">InventoryResponse</span> <span class="method">deductInventory</span>(Long productId, Integer quantity) {
+    <span class="keyword">return</span> inventoryClient.deductStock(productId, quantity);
+}
+
+<span class="comment">// Fallback: Same signature + Throwable parameter</span>
+<span class="keyword">private</span> <span class="type">InventoryResponse</span> <span class="method">inventoryFallback</span>(Long productId, Integer quantity, Throwable t) {
+    log.error(<span class="string">"Circuit breaker triggered for inventory-service"</span>, t);
+    <span class="keyword">throw new</span> RuntimeException(<span class="string">"Inventory service unavailable. Try later."</span>);
+}</pre>
+            </div>
+
+            <div class="code-block">
+                <div class="label">order-service.yml — Circuit Breaker Configuration</div>
+<pre><span class="type">resilience4j.circuitbreaker.instances.inventoryService:</span>
+  <span class="type">sliding-window-size:</span> <span class="string">10</span>         <span class="comment"># Evaluate last 10 calls</span>
+  <span class="type">failure-rate-threshold:</span> <span class="string">50</span>      <span class="comment"># Open circuit at 50% failure rate</span>
+  <span class="type">wait-duration-in-open-state:</span> <span class="string">10s</span> <span class="comment"># Wait 10s before testing recovery</span>
+  <span class="type">permitted-number-of-calls-in-half-open-state:</span> <span class="string">3</span>  <span class="comment"># Allow 3 test calls</span></pre>
+            </div>
+        </div>
+
+        <!-- Other Resilience Patterns -->
+        <div class="pattern-card">
+            <h3>6. Retry Pattern</h3>
+            <div class="subtitle">Automatically retries transient failures (network glitches, temporary unavailability)</div>
+            <div class="why">
+                <strong>WHY:</strong> Many failures are transient — a brief network hiccup, a service restarting. Retry handles these without manual intervention.
+            </div>
+            <div class="code-block">
+<pre><span class="type">resilience4j.retry.instances.inventoryService:</span>
+  <span class="type">max-attempts:</span> <span class="string">3</span>        <span class="comment"># Try 3 times total</span>
+  <span class="type">wait-duration:</span> <span class="string">1s</span>     <span class="comment"># Wait 1 second between retries</span></pre>
+            </div>
+            <div class="interview">
+                <strong>Interview:</strong> Retry executes <strong>inside</strong> the Circuit Breaker. Each retry attempt counts as a separate call in the sliding window. Use exponential backoff in production to avoid thundering herd.
+            </div>
+        </div>
+
+        <div class="pattern-card">
+            <h3>7. Rate Limiter Pattern</h3>
+            <div class="subtitle">Controls request throughput to prevent overwhelming the system</div>
+            <div class="code-block">
+<pre><span class="type">resilience4j.ratelimiter.instances.orderService:</span>
+  <span class="type">limit-for-period:</span> <span class="string">10</span>          <span class="comment"># Max 10 requests...</span>
+  <span class="type">limit-refresh-period:</span> <span class="string">1s</span>      <span class="comment"># ...per second</span>
+  <span class="type">timeout-duration:</span> <span class="string">0s</span>         <span class="comment"># Fail immediately if limit exceeded</span></pre>
+            </div>
+        </div>
+
+        <div class="pattern-card">
+            <h3>8. Bulkhead Pattern</h3>
+            <div class="subtitle">Named after ship bulkheads — isolates failures to prevent them from spreading</div>
+            <div class="why">
+                <strong>WHY:</strong> If inventory-service is slow, without a bulkhead, ALL threads could be waiting on inventory calls — making the entire order-service unresponsive. Bulkhead limits concurrent calls per downstream service.
+            </div>
+            <div class="code-block">
+<pre><span class="type">resilience4j.bulkhead.instances.inventoryService:</span>
+  <span class="type">max-concurrent-calls:</span> <span class="string">5</span>     <span class="comment"># Only 5 threads can call inventory at once</span>
+  <span class="type">max-wait-duration:</span> <span class="string">0s</span>       <span class="comment"># Fail immediately if all slots are taken</span></pre>
+            </div>
+            <div class="interview">
+                <strong>Interview:</strong> Two types: <strong>Semaphore Bulkhead</strong> (limits concurrency via semaphore, default) and <strong>Thread Pool Bulkhead</strong> (uses a separate thread pool per service). Semaphore is lighter; Thread Pool provides better isolation.
+            </div>
+        </div>
+
+        <h3>Annotation Execution Order</h3>
+        <p>When multiple Resilience4j annotations are stacked, they execute from outermost to innermost:</p>
+        <div class="flow">
+            <span class="flow-item bg-orange">Bulkhead</span>
+            <span class="flow-arrow">&rarr;</span>
+            <span class="flow-item bg-yellow">Rate Limiter</span>
+            <span class="flow-arrow">&rarr;</span>
+            <span class="flow-item bg-red">Circuit Breaker</span>
+            <span class="flow-arrow">&rarr;</span>
+            <span class="flow-item bg-blue">Retry</span>
+            <span class="flow-arrow">&rarr;</span>
+            <span class="flow-item bg-green">Actual Call</span>
+        </div>
+    </section>
+
+    <!-- Event-Driven -->
+    <section id="event-driven">
+        <h2>Event-Driven Architecture</h2>
+
+        <div class="pattern-card">
+            <h3>9. Pub/Sub Pattern (Spring Cloud Stream + Kafka)</h3>
+            <div class="subtitle">Files: <code>order-service/service/OrderService.java</code> (producer), <code>notification-service/listener/OrderEventListener.java</code> (consumer)</div>
+
+            <div class="why">
+                <strong>WHY:</strong> Synchronous calls create tight coupling. If notification-service is down during an order, should the order fail? No! Publish the event to Kafka — the notification will be processed when the service comes back up.
+            </div>
+
+            <h4 class="mt-2">Producer (Order Service)</h4>
+            <div class="code-block">
+<pre><span class="comment">// Uses StreamBridge to publish events to Kafka topic "order-events"</span>
+<span class="type">OrderEvent</span> event = <span class="keyword">new</span> <span class="type">OrderEvent</span>(orderId, productId, productName, ...);
+streamBridge.send(<span class="string">"orderEvent-out-0"</span>, event);
+<span class="comment">// "orderEvent-out-0" binds to Kafka topic "order-events" via config</span></pre>
+            </div>
+
+            <h4 class="mt-2">Consumer (Notification Service)</h4>
+            <div class="code-block">
+<pre><span class="comment">// Spring Cloud Stream functional model (replaces deprecated @StreamListener)</span>
+<span class="annotation">@Bean</span>
+<span class="keyword">public</span> <span class="type">Consumer&lt;OrderEvent&gt;</span> <span class="method">orderEventConsumer</span>() {
+    <span class="keyword">return</span> event -> {
+        log.info(<span class="string">"New order notification: {} x{} = {}"</span>,
+            event.productName(), event.quantity(), event.totalPrice());
+        <span class="comment">// Send email, SMS, push notification...</span>
+    };
+}</pre>
+            </div>
+
+            <div class="interview">
+                <strong>Interview Points:</strong>
+                <ul>
+                    <li><strong>Consumer Group:</strong> If 3 notification-service instances run, only ONE processes each message (no duplicates)</li>
+                    <li><strong>At-least-once delivery:</strong> Messages may be redelivered — handlers must be <strong>idempotent</strong></li>
+                    <li><strong>DLQ (Dead Letter Queue):</strong> Failed messages can be sent to a DLQ for manual retry</li>
+                    <li><strong>Functional model:</strong> Consumer&lt;T&gt; (sink), Supplier&lt;T&gt; (source), Function&lt;T,R&gt; (processor)</li>
+                    <li><strong>Spring Cloud Stream</strong> abstracts over Kafka/RabbitMQ — switch brokers by changing the binder dependency</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Distributed Tracing -->
+    <section id="tracing">
+        <h2>Distributed Tracing</h2>
+
+        <div class="pattern-card">
+            <h3>10. Correlation ID Pattern (Micrometer Tracing + Zipkin)</h3>
+            <div class="subtitle">Trace a single request across all 5+ services in the call chain</div>
+
+            <div class="why">
+                <strong>WHY:</strong> When a request fails, which service caused it? Without tracing, debugging across 8 services is like finding a needle in a haystack. Tracing gives you a single Trace ID that follows the request everywhere.
+            </div>
+
+            <h4 class="mt-2">How It Works</h4>
+            <div class="flow">
+                <span class="flow-item bg-blue">Gateway</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-orange">Order</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-cyan">Product</span>
+            </div>
+            <div class="flow">
+                <span class="flow-item bg-orange">Order</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-yellow">Inventory</span>
+            </div>
+            <div class="flow">
+                <span class="flow-item bg-orange">Order</span>
+                <span class="flow-arrow">&rarr;</span>
+                <span class="flow-item bg-green">Payment</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">All these calls share the same <strong>Trace ID</strong>. Each individual call has a unique <strong>Span ID</strong>.</p>
+
+            <div class="code-block">
+                <div class="label">Log output with trace context</div>
+<pre><span class="comment"># Format: [service-name, traceId, spanId]</span>
+INFO [order-service, <span class="string">64a8b3f2c1d4e5f6</span>, <span class="string">a1b2c3d4e5f6</span>] Placing order for product: 1
+INFO [inventory-service, <span class="string">64a8b3f2c1d4e5f6</span>, <span class="string">f6e5d4c3b2a1</span>] Deducting stock for product: 1
+INFO [payment-service, <span class="string">64a8b3f2c1d4e5f6</span>, <span class="string">1a2b3c4d5e6f</span>] Processing payment for order: 1
+<span class="comment">#                       ^^^^^^^^^^^^^^^^ Same Trace ID across all services!</span></pre>
+            </div>
+
+            <div class="interview">
+                <strong>Interview Points:</strong>
+                <ul>
+                    <li><strong>Trace ID:</strong> Unique per request chain; <strong>Span ID:</strong> Unique per service call</li>
+                    <li><strong>Propagation:</strong> IDs sent via HTTP headers (B3 or W3C TraceContext format)</li>
+                    <li><strong>Sampling:</strong> In production, sample 10-20% (not 100%) to reduce overhead</li>
+                    <li><strong>Micrometer Tracing</strong> replaced Spring Cloud Sleuth in Spring Boot 3.x</li>
+                    <li><strong>Zipkin dashboard</strong> at <code>http://localhost:9411</code> shows the full call tree</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- How to Run -->
+    <section id="running">
+        <h2>How to Run</h2>
+
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>Start Infrastructure (Docker)</h4>
+                    <p>Start Kafka and Zipkin containers</p>
+                    <div class="code-block"><pre>docker-compose up -d</pre></div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>Build the Project</h4>
+                    <p>Compile all 8 modules</p>
+                    <div class="code-block"><pre>mvn clean compile</pre></div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h4>Start Service Registry (first!)</h4>
+                    <p>All other services register here</p>
+                    <div class="code-block"><pre>cd service-registry && mvn spring-boot:run</pre></div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h4>Start Config Server</h4>
+                    <p>Other services fetch config from here</p>
+                    <div class="code-block"><pre>cd config-server && mvn spring-boot:run</pre></div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">5</div>
+                <div class="step-content">
+                    <h4>Start Business Services (any order)</h4>
+                    <p>Start each in a separate terminal</p>
+                    <div class="code-block">
+<pre>cd api-gateway && mvn spring-boot:run
+cd product-service && mvn spring-boot:run
+cd inventory-service && mvn spring-boot:run
+cd order-service && mvn spring-boot:run
+cd payment-service && mvn spring-boot:run
+cd notification-service && mvn spring-boot:run</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">6</div>
+                <div class="step-content">
+                    <h4>Verify</h4>
+                    <p>Check all services are registered</p>
+                    <div class="code-block">
+<pre><span class="comment"># Eureka Dashboard — see all registered services</span>
+http://localhost:8761
+
+<span class="comment"># Zipkin Dashboard — view distributed traces</span>
+http://localhost:9411
+
+<span class="comment"># Config Server — verify configs are served</span>
+http://localhost:8888/product-service/default</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Reference -->
+    <section id="api">
+        <h2>API Reference</h2>
+        <p>All requests go through the API Gateway at <code class="mono">http://localhost:8080</code></p>
+
+        <h3>Product Service</h3>
+        <table>
+            <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+            <tr><td><span class="text-green">GET</span></td><td class="mono">/api/products</td><td>List all products</td></tr>
+            <tr><td><span class="text-green">GET</span></td><td class="mono">/api/products/{id}</td><td>Get product by ID</td></tr>
+            <tr><td><span class="text-yellow">POST</span></td><td class="mono">/api/products</td><td>Create a product</td></tr>
+            <tr><td><span class="text-blue">PUT</span></td><td class="mono">/api/products/{id}</td><td>Update a product</td></tr>
+            <tr><td><span class="text-red">DELETE</span></td><td class="mono">/api/products/{id}</td><td>Delete a product</td></tr>
+        </table>
+
+        <div class="code-block">
+            <div class="label">Example: Create a Product</div>
+<pre>curl -X POST http://localhost:8080/api/products \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "MacBook Pro",
+    "description": "Apple M3 Pro, 16GB RAM",
+    "price": 1999.99,
+    "category": "Electronics"
+  }'</pre>
+        </div>
+
+        <h3>Inventory Service</h3>
+        <table>
+            <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+            <tr><td><span class="text-green">GET</span></td><td class="mono">/api/inventory/{productId}</td><td>Check stock for product</td></tr>
+            <tr><td><span class="text-yellow">POST</span></td><td class="mono">/api/inventory/{productId}/add?quantity=N</td><td>Add stock</td></tr>
+            <tr><td><span class="text-yellow">POST</span></td><td class="mono">/api/inventory/{productId}/deduct?quantity=N</td><td>Deduct stock</td></tr>
+        </table>
+
+        <div class="code-block">
+            <div class="label">Example: Add Inventory</div>
+<pre>curl -X POST "http://localhost:8080/api/inventory/1/add?quantity=100"</pre>
+        </div>
+
+        <h3>Order Service</h3>
+        <table>
+            <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+            <tr><td><span class="text-yellow">POST</span></td><td class="mono">/api/orders</td><td>Place an order (triggers full flow)</td></tr>
+            <tr><td><span class="text-green">GET</span></td><td class="mono">/api/orders</td><td>List all orders</td></tr>
+            <tr><td><span class="text-green">GET</span></td><td class="mono">/api/orders/{id}</td><td>Get order by ID</td></tr>
+        </table>
+
+        <div class="code-block">
+            <div class="label">Example: Place an Order (triggers Product + Inventory + Payment + Kafka)</div>
+<pre>curl -X POST http://localhost:8080/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{
+    "productId": 1,
+    "quantity": 2,
+    "paymentMethod": "CREDIT_CARD"
+  }'</pre>
+        </div>
+
+        <h3>Payment Service</h3>
+        <table>
+            <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+            <tr><td><span class="text-yellow">POST</span></td><td class="mono">/api/payments</td><td>Process payment</td></tr>
+            <tr><td><span class="text-green">GET</span></td><td class="mono">/api/payments/order/{orderId}</td><td>Get payment by order ID</td></tr>
+        </table>
+
+        <h3>Full E2E Test Flow</h3>
+        <div class="code-block">
+            <div class="label">Complete order flow (run these in sequence)</div>
+<pre><span class="comment"># 1. Create a product</span>
+curl -s -X POST http://localhost:8080/api/products \
+  -H "Content-Type: application/json" \
+  -d '{"name":"iPhone 15","description":"Latest iPhone","price":999.99,"category":"Electronics"}'
+
+<span class="comment"># 2. Add inventory for the product (ID = 1)</span>
+curl -s -X POST "http://localhost:8080/api/inventory/1/add?quantity=50"
+
+<span class="comment"># 3. Place an order (calls Product → Inventory → Payment → publishes Kafka event)</span>
+curl -s -X POST http://localhost:8080/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"productId":1,"quantity":2,"paymentMethod":"CREDIT_CARD"}'
+
+<span class="comment"># 4. Check notification-service logs — you should see the order event!</span>
+<span class="comment"># 5. Open Zipkin (http://localhost:9411) — see the full distributed trace!</span></pre>
+        </div>
+    </section>
+
+    <!-- Tech Stack Summary -->
+    <section>
+        <h2>Tech Stack Summary</h2>
+        <table>
+            <tr><th>Category</th><th>Technology</th><th>Purpose</th></tr>
+            <tr><td>Language</td><td>Java 17</td><td>LTS with records, sealed classes, text blocks</td></tr>
+            <tr><td>Framework</td><td>Spring Boot 3.2.5</td><td>Application framework</td></tr>
+            <tr><td>Cloud</td><td>Spring Cloud 2023.0.1</td><td>Microservices infrastructure</td></tr>
+            <tr><td>Build</td><td>Maven (multi-module)</td><td>Dependency management</td></tr>
+            <tr><td>Discovery</td><td>Netflix Eureka</td><td>Service registry</td></tr>
+            <tr><td>Gateway</td><td>Spring Cloud Gateway</td><td>API routing &amp; filtering</td></tr>
+            <tr><td>Config</td><td>Spring Cloud Config</td><td>Centralized configuration</td></tr>
+            <tr><td>REST Client</td><td>OpenFeign</td><td>Declarative HTTP clients</td></tr>
+            <tr><td>Resilience</td><td>Resilience4j</td><td>Circuit Breaker, Retry, Rate Limiter, Bulkhead</td></tr>
+            <tr><td>Messaging</td><td>Apache Kafka</td><td>Event-driven communication</td></tr>
+            <tr><td>Stream</td><td>Spring Cloud Stream</td><td>Kafka abstraction layer</td></tr>
+            <tr><td>Tracing</td><td>Micrometer + Zipkin</td><td>Distributed tracing</td></tr>
+            <tr><td>Database</td><td>H2 (in-memory)</td><td>No setup needed for development</td></tr>
+            <tr><td>ORM</td><td>Spring Data JPA</td><td>Database access</td></tr>
+            <tr><td>Containers</td><td>Docker Compose</td><td>Kafka + Zipkin infrastructure</td></tr>
+        </table>
+    </section>
+
+</div>
+
+<!-- Footer -->
+<footer style="text-align: center; padding: 3rem 2rem; border-top: 1px solid var(--border); color: var(--text-muted);">
+    <p>Spring Cloud E-Commerce Platform &mdash; Built by Ujjwal Tyagi</p>
+    <p style="font-size: 0.85rem; margin-top: 0.5rem;">Java 17 &middot; Spring Boot 3.2 &middot; Spring Cloud 2023.0 &middot; 8 Microservices &middot; 10+ Design Patterns</p>
+</footer>
+
+</body>
+</html>

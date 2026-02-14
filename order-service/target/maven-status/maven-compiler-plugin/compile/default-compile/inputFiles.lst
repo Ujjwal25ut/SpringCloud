@@ -1,0 +1,11 @@
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/controller/OrderController.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/repository/OrderRepository.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/OrderServiceApplication.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/client/InventoryClient.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/client/PaymentClient.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/dto/OrderResponse.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/model/Order.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/dto/OrderEvent.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/client/ProductClient.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/service/OrderService.java
+/Users/ujjwaltyagi/IdeaProjects/SpringCloud/order-service/src/main/java/com/ujjwal/springcloud/orderservice/dto/OrderRequest.java

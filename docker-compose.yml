@@ -1,0 +1,45 @@
+# =============================================================
+# Docker Compose for Infrastructure Dependencies
+# =============================================================
+# Start with: docker-compose up -d
+# Stop with:  docker-compose down
+#
+# This starts:
+# - Kafka + Zookeeper (messaging for Spring Cloud Stream)
+# - Zipkin (distributed tracing dashboard)
+# =============================================================
+
+version: '3.8'
+
+services:
+  # Zookeeper: Required by Kafka for cluster coordination
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  # Kafka: Message broker for event-driven communication
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+  # Zipkin: Distributed tracing UI
+  # Dashboard: http://localhost:9411
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: zipkin
+    ports:
+      - "9411:9411"
